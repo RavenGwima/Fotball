@@ -1,0 +1,86 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LIONSITE</title>
+<meta name="claude:search" content="Halaman analisis sepak bola bergaya kaca monokrom. Pembaca memilih liga dan hari untuk melihat tabel prediksi serta hasilnya.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6e6e4;--ink:#0d0d0d;--mut:#555;--glass:#ffffff73;--edge:#ffffffd0;--line:#00000022;--pitch:#00000030;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--ink:#f2f2f2;--mut:#a5a5a5;--glass:#ffffff12;--edge:#ffffff30;--line:#ffffff22;--pitch:#ffffff38;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--ink:#f2f2f2;--mut:#a5a5a5;--glass:#ffffff12;--edge:#ffffff30;--line:#ffffff22;--pitch:#ffffff38;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;min-height:100vh}
+.lap{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.lap:before{content:"";position:absolute;width:80vmax;height:80vmax;border:2px solid var(--pitch);border-radius:50%;right:-30vmax;top:-10vmax;box-shadow:inset 0 0 120px var(--pitch)}
+.lap:after{content:"";position:absolute;left:-10%;right:-10%;top:56%;height:2px;background:var(--pitch);transform:rotate(-14deg);box-shadow:0 180px 90px 60px var(--pitch)}
+.w{max-width:920px;margin:auto;padding:20px}
+.kaca{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+header{padding:48px 0 32px;position:relative}
+h1{font-size:clamp(3rem,13vw,7rem);line-height:.9;letter-spacing:-.04em;max-width:8ch}
+header p{color:var(--mut);margin-top:16px;max-width:52ch}
+#hero{display:block;width:100%;height:340px;object-fit:cover;border-radius:28px;margin-top:24px;filter:grayscale(1) contrast(1.1)}#hero[hidden]{display:none}
+.maskot{position:fixed;right:4px;bottom:env(safe-area-inset-bottom,0);width:128px;height:128px;z-index:9;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.maskot *{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#tangan{transform-origin:38.8% 66.5%;animation:lambai 5s ease-in-out infinite}@keyframes lambai{0%,8%,48%,100%{transform:none}16%,32%{transform:rotate(105deg)}24%,40%{transform:rotate(70deg)}}
+.sakit,.bingung{opacity:0}.maskot.aduh .sakit{opacity:1}.maskot.aduh .badan{animation:aduh .15s 6}@keyframes aduh{25%{transform:translateX(-4px) scale(1.04,.95)}75%{transform:translateX(4px)}}
+.maskot.pusing .bingung{opacity:1}.maskot.pusing .badan{animation:goyang .6s ease-in-out infinite}@keyframes goyang{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.w{padding-bottom:140px}
+nav{position:sticky;top:env(safe-area-inset-top,0);z-index:5;border-radius:999px;padding:6px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:9px 16px;border-radius:999px;white-space:nowrap;cursor:pointer;transition:transform .5s cubic-bezier(.3,2.4,.5,1)}
+button:active{transform:scale(.9)}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.hari{display:flex;flex-wrap:wrap;gap:4px;margin:28px 0 12px}
+#angka{color:var(--mut);margin-bottom:12px}
+section{border-radius:28px;padding:8px 20px}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:16px 8px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border:0}
+th{font-weight:400;color:var(--mut);font-size:.85rem}small{display:block;color:var(--mut)}
+tbody tr{animation:pantul .6s cubic-bezier(.3,1.8,.5,1) both}@keyframes pantul{from{opacity:0;transform:translateY(24px)}}
+.tag{border:1px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:.85rem;white-space:nowrap}.tepat{background:var(--ink);color:var(--bg)}.meleset{text-decoration:line-through}
+@media(max-width:640px){thead{display:none}tr,td{display:block}td{border:0;padding:3px 0}tr{padding:16px 0;border-bottom:1px solid var(--line)}tr:last-child{border:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.laga{padding:0;text-align:left;white-space:normal;font-weight:700;text-decoration:underline;text-underline-offset:4px;border-radius:4px}
+tr.rinci h3{font-size:1rem;margin:12px 0 4px}tr.rinci ul{padding-left:18px}.opsi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.opsi div{border:1px solid var(--line);border-radius:16px;padding:12px}.opsi b{font-size:2rem;display:block}.opsi i{display:block;height:6px;border-radius:9px;background:var(--ink)}
+#tanya{position:absolute;inset:auto 0 100% auto;width:max-content;height:auto;pointer-events:auto;background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:999px;text-decoration:none;font-size:.9rem}
+</style></head><body><div class="lap"></div>
+<div class="w"><header><h1 id="judul"></h1><p>LIONSITE berisi analisis dan prediksi pertandingan sepak bola. Pilih liga, lihat jam mulai, lalu ketuk sebuah laga untuk membaca form, cedera, dan tiga tingkat pilihan. Persentase hanyalah perkiraan, bukan jaminan.</p><img id="hero" src="hero.jpg" alt="Pemain sepak bola" hidden onload="this.hidden=false"></header>
+<nav class="kaca" id="liga" aria-label="Pilih liga"></nav>
+<div class="hari" id="hari"></div><p id="angka" aria-live="polite"></p>
+<section class="kaca"><table><thead><tr><th>Waktu</th><th>Pertandingan</th><th>Analisis</th><th>Hasil</th></tr></thead><tbody id="isi"></tbody></table></section></div>
+<script src="prediksi.js"></script>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
+const HARI={"Kemarin":t=>t==iso(-1),"Hari ini":t=>t==iso(0),"Besok":t=>t==iso(1),"Semua":()=>true};
+let liga="Semua liga",hari="Hari ini";
+function tombol(el,daftar,aktif,pilih){
+ if(!el.children.length)daftar.forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>{pilih(x);gambar()};el.append(b)});
+ [...el.children].forEach(b=>b.setAttribute("aria-pressed",b.textContent==aktif));
+}
+let buka="";
+const rinci=d=>`<tr class="rinci"><td colspan="4"><h3>5 laga terakhir</h3>${Object.entries(d.form).map(([t,f])=>`<div>${t}: ${[...f].map(c=>({M:"Menang",S:"Seri",K:"Kalah"})[c]).join(", ")}</div>`).join("")}<h3>Cedera</h3><ul>${d.cedera.map(c=>`<li>${c}</li>`).join("")}</ul><h3>Tiga pilihan</h3><div class="opsi">${Object.entries(d.opsi).map(([n,[t,p]])=>`<div>${n}<b>${p}%</b><i style="width:${p}%"></i>${t}</div>`).join("")}</div></td></tr>`;
+function gambar(){
+ tombol($("liga"),["Semua liga",...LIGA],liga,x=>liga=x);
+ tombol($("hari"),Object.keys(HARI),hari,x=>hari=x);
+ const perLiga=DATA.filter(d=>liga=="Semua liga"||d.liga==liga);
+ const list=perLiga.filter(d=>HARI[hari](d.tanggal)).sort((a,b)=>(a.tanggal+a.jam).localeCompare(b.tanggal+b.jam));
+ const selesai=perLiga.filter(d=>d.hasil),tepat=selesai.filter(d=>d.hasil=="tepat").length;
+ $("angka").textContent=selesai.length?`Rekor ${liga=="Semua liga"?"semua liga":liga}: ${tepat} tepat dari ${selesai.length} laga (${Math.round(tepat/selesai.length*100)}%).`:"Belum ada laga selesai.";
+ $("isi").innerHTML=list.map((d,i)=>`<tr style="animation-delay:${i*60}ms"><td>${d.jam}<small>${new Date(d.tanggal+"T00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</small></td><td><button class="laga" data-k="${d.tanggal+d.laga}" aria-expanded="${buka==d.tanggal+d.laga}">${d.laga}</button><small>${d.liga}</small></td><td>${d.pilihan}<small>${d.catatan}</small></td><td><span class="tag ${d.hasil}">${d.hasil||"menunggu"}</span><small>${d.skor}</small></td></tr>${buka==d.tanggal+d.laga?rinci(d):""}`).join("")||`<tr><td colspan="4">Belum ada analisis untuk pilihan ini. Coba hari atau liga lain.</td></tr>`;
+}
+$("isi").onclick=e=>{const b=e.target.closest(".laga");if(!b)return;const k=b.dataset.k;buka=buka==k?"":k;gambar()};
+document.title=$("judul").textContent=SITUS.nama;gambar();
+</script>
+
+<div class="maskot" id="maskot" tabindex="0" role="button" aria-label="Maskot: ketuk atau geser"><a id="tanya" target="_blank" rel="noopener">Butuh bantuan?</a><div class="badan"><img src="badan.png" alt=""><img id="tangan" src="lengan.png" alt="">
+<svg viewBox="0 0 1932 1932"><g class="sakit"><g fill="#fde2c8"><ellipse cx="704" cy="946" rx="112" ry="100"/><ellipse cx="1090" cy="944" rx="118" ry="102"/></g><path d="M640 895L765 950L640 1000M1155 895L1030 950L1155 1000" fill="none" stroke="#2a140c" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="bingung" font-size="340" font-weight="700" fill="currentColor"><text x="120" y="330">?</text><text x="1620" y="300">?</text></g></svg></div></div>
+<script>
+(()=>{const el=document.getElementById("maskot");let x=0,y=0,px=null,py,jarak=0,t1,t2;
+const sakit=()=>{el.classList.remove("aduh");void el.offsetWidth;el.classList.add("aduh");clearTimeout(t1);t1=setTimeout(()=>el.classList.remove("aduh"),1200)};
+el.onpointerdown=e=>{if(e.target.id=="tanya")return;px=e.clientX;py=e.clientY;jarak=0;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(px===null)return;const dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;jarak+=Math.abs(dx)+Math.abs(dy);if(jarak<8)return;clearTimeout(t2);el.classList.add("pusing");
+const k=el.getBoundingClientRect();x+=Math.max(-k.left,Math.min(innerWidth-k.right,dx));y+=Math.max(-k.top,Math.min(innerHeight-k.bottom,dy));el.style.transform=`translate(${x}px,${y}px)`};
+const lepas=()=>{px=null;t2=setTimeout(()=>el.classList.remove("pusing"),900)};
+const bantu=()=>{sakit();document.getElementById("tanya").click()};el.onpointerup=e=>{if(px!==null&&jarak<8)bantu();lepas()};el.onpointercancel=lepas;el.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();bantu()}}})();
+</script>
+<script>document.getElementById("tanya").href=SITUS.cs</script>
+</body></html>
