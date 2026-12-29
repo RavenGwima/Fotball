@@ -19,11 +19,13 @@ buat("h2",bantuan,"Bantuan");buat("p",bantuan,"Ada kendala atau pertanyaan? Hubu
 buat("h2",chat,"Tanya soal bola");
 const pilih=buat("div",chat);pilih.className="pilih";const input=buat("textarea",chat),kirim=buat("button",chat,"Kirim ke model terpilih"),hasil=buat("div",chat);
 input.rows=4;input.maxLength=4000;input.placeholder="Contoh: analisis Belanda vs Jepang. Tempel data FotMob di sini biar akurat.";kirim.setAttribute("aria-pressed","true");
-fetch("/api/chat").then(r=>r.json()).then(m=>{if(!m.length)throw 0;m.forEach((n,i)=>{const l=buat("label",pilih),c=buat("input",l);c.type="checkbox";c.value=n;c.checked=i<3;l.append(" "+n)})}).catch(()=>pilih.textContent="Daftar model belum bisa dimuat. Cek BW_API_KEY di Vercel.");
+// satu model per baris ini tercentang otomatis; kata pertama yang cocok dipakai
+const utama=ids=>[["deepseek.*4[.-]1.*flash","deepseek"],["gemini.*hydrogen"],["luna.*6(?![.\\d])","6-luna"],["sol.*6[.-]1","6[.-]1.*sol"],["grok"],["qwen"],["opus.*5[.-]5"]].map(pola=>{for(const p of pola){const x=ids.filter(i=>new RegExp(p,"i").test(i)).sort((a,b)=>a.length-b.length)[0];if(x)return x}}).filter(Boolean);
+fetch("/api/chat").then(r=>r.json()).then(m=>{if(!m.length)throw 0;const bawaan=utama(m);m.forEach(n=>{const l=buat("label",pilih),c=buat("input",l);c.type="checkbox";c.value=n;c.checked=bawaan.includes(n);l.append(" "+n)})}).catch(()=>pilih.textContent="Daftar model belum bisa dimuat. Cek BW_API_KEY di Vercel.");
 // ubah tabel markdown jadi tabel asli, teks lain tetap teks
 const tampil=(el,teks)=>{el.textContent="";let tabel=null;teks.split("\n").forEach(b=>{if(/^\s*\|/.test(b)){if(/^[\s|:-]+$/.test(b))return;tabel=tabel||buat("table",el);const tr=buat("tr",tabel);b.trim().replace(/^\||\|$/g,"").split("|").forEach(s=>buat("td",tr,s.replace(/\*\*/g,"").trim()))}else{tabel=null;el.append(b.replace(/\*\*/g,"")+"\n")}})};
 kirim.onclick=async()=>{const model=[...pilih.querySelectorAll(":checked")].map(c=>c.value),pesan=input.value.trim();
- if(!pesan||!model.length||model.length>4){hasil.textContent="Tulis pertanyaan dan pilih 1 sampai 4 model.";return}
+ if(!pesan||!model.length||model.length>7){hasil.textContent="Tulis pertanyaan dan pilih 1 sampai 7 model.";return}
  hasil.textContent="";kirim.disabled=true;
  const kirimApi=b=>fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
  const info=buat("p",hasil,"Mencari data di internet…");let temuan=[];
@@ -31,6 +33,6 @@ kirim.onclick=async()=>{const model=[...pilih.querySelectorAll(":checked")].map(
  info.textContent=temuan.length?"Sumber: ":"Data internet tidak ditemukan.";temuan.forEach(t=>{const a=buat("a",info,new URL(t.url).hostname+" ");a.href=t.url;a.target="_blank";a.rel="noopener";a.style.color="inherit"});
  const data=temuan.map(t=>t.url+"\n"+t.isi).join("\n\n");
  await Promise.all(model.map(async m=>{const a=buat("article",hasil);buat("b",a,m);const isi=buat("div",a,"Menunggu jawaban…");
-  try{const r=await kirimApi({model:m,pesan,data});const j=await r.json();if(!r.ok)throw new Error(j.error);tampil(isi,j.jawaban)}catch(e){isi.textContent="Gagal: "+(e.message||"server tidak merespons")}}));
+  try{const r=await kirimApi({model:m,pesan,data});const j=await r.json().catch(()=>({error:"server membalas kode "+r.status}));if(!r.ok)throw new Error(j.error);tampil(isi,j.jawaban)}catch(e){isi.textContent="Gagal: "+(e.message||"server tidak merespons")}}));
  kirim.disabled=false};
 })();
