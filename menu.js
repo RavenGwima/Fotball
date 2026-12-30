@@ -13,18 +13,49 @@
 .chat-area{flex:1;display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
 .lion-hero{margin:auto;text-align:center;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:pantul .6s ease}
 .lion-hero[hidden]{display:none}
-.lion-hero img{width:136px;height:136px;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,.18))}
+
+/* MASKOT SINGA PUTIH TRANSPARAN */
+.lion-hero img{
+  width:136px;
+  height:136px;
+  object-fit:contain;
+  filter:brightness(0) invert(1) opacity(.35);
+  mix-blend-mode:screen;
+  pointer-events:none;
+  user-select:none;
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme=dark]) .lion-hero img{
+    filter:brightness(0) opacity(.22);
+    mix-blend-mode:multiply;
+  }
+}
+:root[data-theme=light] .lion-hero img{
+  filter:brightness(0) opacity(.22);
+  mix-blend-mode:multiply;
+}
+
 .lion-hero h2{font-size:clamp(1.75rem,5vw,2.5rem);letter-spacing:-.03em;font-weight:700}
 .lion-hero p{color:var(--mut);font-size:.95rem;max-width:42ch}
 
 .msg-user{align-self:flex-end;max-width:82%;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:20px 20px 4px 20px;white-space:pre-wrap;word-break:break-word}
 .msg-user img{display:block;max-width:220px;max-height:220px;border-radius:12px;margin-bottom:8px;object-fit:cover}
 .msg-sumber{font-size:.82rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.msg-sumber a{color:var(--ink);text-decoration:underline}
+.msg-sumber summary{cursor:pointer;color:var(--ink);font-weight:700}
+.msg-sumber-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.msg-sumber-list a{color:var(--ink);text-decoration:underline;font-size:.8rem}
 .msg-ai-grid{display:grid;gap:12px}
-.msg-ai{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px;padding:16px;overflow-x:auto}
-.msg-ai-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+
+/* KARTU JAWABAN AI & FITUR MINIMIZE */
+.msg-ai{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px;padding:16px;overflow-x:auto;transition:padding .25s ease}
+.msg-ai.minimized{padding:11px 16px}
+.msg-ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:.9rem;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.msg-ai.minimized .msg-ai-head{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.msg-ai-title{display:flex;align-items:center;gap:8px}
+.msg-ai-status{font-weight:400;font-size:.78rem;color:var(--mut)}
+.min-btn{width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;flex-shrink:0}
 .msg-ai-body{white-space:pre-wrap;line-height:1.6}
+.msg-ai.minimized .msg-ai-body{display:none}
 .msg-ai-body table{width:100%;border-collapse:collapse;margin:10px 0;white-space:normal;font-size:.85rem}
 .msg-ai-body td{display:table-cell;border:1px solid var(--line);padding:8px}
 .msg-ai-body tr{display:table-row}
@@ -117,7 +148,7 @@
   const chatArea = buat("div", chat);
   chatArea.className = "chat-area";
 
-  // Empty State Tengah dengan Maskot & LION IS HERE
+  // Empty State Tengah dengan Maskot Singa Putih Transparan & LION IS HERE
   const hero = buat("div", chatArea);
   hero.className = "lion-hero";
   const heroImg = buat("img", hero);
@@ -312,7 +343,7 @@
         body: JSON.stringify(b)
       });
 
-    const info = buat("div", chatArea, "Mencari data pertandingan di internet…");
+    const info = buat("div", chatArea, "Mengumpulkan 30+ sumber data pertandingan di internet…");
     info.className = "msg-sumber";
     let temuan = [];
     if (pesan) {
@@ -321,15 +352,21 @@
       } catch (e) {}
     }
 
-    info.textContent = temuan.length ? "Sumber: " : "";
-    temuan.forEach(t => {
-      const a = buat("a", info, new URL(t.url).hostname);
-      a.href = t.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-    });
+    info.textContent = "";
+    if (temuan.length) {
+      const det = buat("details", info);
+      buat("summary", det, `📚 ${temuan.length} sumber data ditemukan (klik untuk lihat daftar)`);
+      const listS = buat("div", det);
+      listS.className = "msg-sumber-list";
+      temuan.forEach((t, idx) => {
+        const a = buat("a", listS, `[${idx + 1}] ${new URL(t.url).hostname}`);
+        a.href = t.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+      });
+    }
 
-    const data = temuan.map(t => t.url + "\n" + t.isi).join("\n\n");
+    const data = temuan.map((t, idx) => `[Sumber ${idx + 1}] ${t.url}\n${t.isi}`).join("\n\n");
     const gridAi = buat("div", chatArea);
     gridAi.className = "msg-ai-grid";
 
@@ -337,9 +374,32 @@
       model.map(async m => {
         const card = buat("article", gridAi);
         card.className = "msg-ai";
+
+        // Header kartu AI dengan tombol Minimize/Expand
         const head = buat("div", card);
         head.className = "msg-ai-head";
-        head.textContent = "🦁 " + m;
+
+        const titleWrap = buat("div", head);
+        titleWrap.className = "msg-ai-title";
+        buat("span", titleWrap, "🦁 " + m);
+        const statusLabel = buat("span", titleWrap, "");
+        statusLabel.className = "msg-ai-status";
+
+        const minBtn = buat("button", head, "−");
+        minBtn.type = "button";
+        minBtn.className = "min-btn";
+        minBtn.title = "Minimize / Perluas jawaban";
+        minBtn.setAttribute("aria-expanded", "true");
+
+        const toggleMinimize = () => {
+          const isMin = card.classList.toggle("minimized");
+          minBtn.textContent = isMin ? "+" : "−";
+          minBtn.setAttribute("aria-expanded", String(!isMin));
+          statusLabel.textContent = isMin ? "(disembunyikan — klik untuk buka)" : "";
+        };
+
+        head.onclick = toggleMinimize;
+
         const isi = buat("div", card, "Menunggu jawaban…");
         isi.className = "msg-ai-body";
 
