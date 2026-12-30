@@ -93,39 +93,50 @@ const tanya = (body, ms) =>
     body: JSON.stringify(body)
   });
 
-// model murah menyusun kata kunci dalam bahasa negara asal liga, jadi media lokalnya ikut terjaring
+// Menyusun banyak variasi kueri (global + statistik + media lokal) agar menjaring 30+ sumber lengkap
 const kueri = async q => {
-  const dasar = [q + " preview form injuries lineup", q + " odds prediction statistics"];
+  const dasar = [
+    q + " preview team news injuries predicted lineup",
+    q + " odds prediction statistics head to head",
+    q + " last 5 matches standings form table",
+    q + " Sofascore FotMob WhoScored stats"
+  ];
   try {
     const r = await tanya({
       model: "bw-swift",
-      max_tokens: 300,
+      max_tokens: 400,
       stream: false,
       messages: [{
         role: "user",
-        content: `Pertanyaan bola: "${q}". Balas HANYA array JSON berisi 2 kata kunci pencarian berita laga ini dalam bahasa lokal negara liganya (Mesir/Maroko: Arab, Jepang: Jepang, dst).`
+        content: `Pertanyaan bola: "${q}". Balas HANYA array JSON berisi 3 kata kunci pencarian berita pertandingan, cedera pemain, dan klasemen liga ini dalam bahasa lokal negara liganya (Mesir/Maroko: Arab, Jepang: Jepang, Spanyol: Spanyol, dst).`
       }]
     }, 10000);
     const lokal = JSON.parse((await r.json()).choices[0].message.content.match(/\[[\s\S]*\]/)[0]);
-    return [...dasar, ...lokal.slice(0, 2).map(String)];
+    return [...dasar, ...lokal.slice(0, 3).map(String)];
   } catch (e) {
     return dasar;
   }
 };
 
+// Mengambil hingga 35 sumber unik dengan konten lebih panjang per sumber (1.100 karakter)
 const cari = async q => {
   if (!process.env.TAVILY_API_KEY) return [];
+  const daftarKueri = await kueri(q.slice(0, 300));
   const hasil = await Promise.all(
-    (await kueri(q.slice(0, 300))).map(async query => {
+    daftarKueri.map(async query => {
       try {
         const r = await fetch("https://api.tavily.com/search", {
           method: "POST",
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.timeout(25000),
           headers: {
             "Content-Type": "application/json",
             Authorization: "Bearer " + process.env.TAVILY_API_KEY
           },
-          body: JSON.stringify({ query: query.slice(0, 380), max_results: 6, search_depth: "basic" })
+          body: JSON.stringify({
+            query: query.slice(0, 380),
+            max_results: 10,
+            search_depth: "basic"
+          })
         });
         return (await r.json()).results || [];
       } catch (e) {
@@ -133,11 +144,16 @@ const cari = async q => {
       }
     })
   );
+
   const unik = new Map();
-  for (let i = 0; i < 6; i++) {
-    hasil.forEach(h => h[i] && unik.set(h[i].url, h[i].content.slice(0, 800)));
+  for (let i = 0; i < 10; i++) {
+    hasil.forEach(h => {
+      if (h[i] && h[i].url && h[i].content) {
+        unik.set(h[i].url, h[i].content.slice(0, 1100));
+      }
+    });
   }
-  return [...unik].slice(0, 18).map(([url, isi]) => ({ url, isi }));
+  return [...unik].slice(0, 35).map(([url, isi]) => ({ url, isi }));
 };
 
 module.exports = async (req, res) => {
@@ -151,7 +167,8 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: "Permintaan tidak valid" });
   }
 
-  const teksPrompt = `Tanggal hari ini: ${new Date().toISOString().slice(0, 10)}\nPertanyaan: ${pesan || "Analisis gambar pertandingan/statistik yang dilampirkan ini."}\n\nHASIL PENCARIAN:\n${String(data || "kosong").slice(0, 16000)}`;
+  // Kapasitas data pencarian diperluas hingga 35.000 karakter agar menampung 30+ sumber
+  const teksPrompt = `Tanggal hari ini: ${new Date().toISOString().slice(0, 10)}\nPertanyaan: ${pesan || "Analisis gambar pertandingan/statistik yang dilampirkan ini."}\n\nHASIL PENCARIAN:\n${String(data || "kosong").slice(0, 35000)}`;
 
   const userContent =
     gambar && typeof gambar === "string" && gambar.startsWith("data:image/")
