@@ -38,9 +38,9 @@ module.exports = async (req, res) => {
     const semuaLaga = j.response || [];
     let terpilih = semuaLaga.filter(x => LIGA.includes(x.league.id) || x.league.country === "World");
 
-    // Fallback: jika liga utama sedang libur di tanggal ini, tampilkan maksimal 30 pertandingan teratas
+    // Fallback: jika liga utama sedang libur di tanggal ini, tampilkan semua pertandingan yang tersedia
     if (!terpilih.length && semuaLaga.length) {
-      terpilih = semuaLaga.slice(0, 30);
+      terpilih = semuaLaga;
     }
 
     // Hemat kuota gratis (100/hari): hari ini diperbarui tiap 20 menit, lainnya tiap 6 jam
