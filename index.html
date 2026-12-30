@@ -1,3 +1,4 @@
+
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LIONSITE</title>
@@ -48,7 +49,7 @@ tr.rinci h3{font-size:1rem;margin:12px 0 4px}tr.rinci ul{padding-left:18px}.opsi
 <script src="data.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString("en-CA")};
+const iso=n=>new Date(Date.now()+n*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"});
 const HARI={"Kemarin":t=>t==iso(-1),"Hari ini":t=>t==iso(0),"Besok":t=>t==iso(1),"Semua":()=>true};
 let liga="Semua liga",hari="Hari ini";
 function tombol(el,daftar,aktif,pilih){
